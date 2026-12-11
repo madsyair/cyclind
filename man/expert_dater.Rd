@@ -15,7 +15,7 @@ expert_dater(chronology, series, base = bry_boschan())
 \S4method{show}{ExpertChronology}(object)
 }
 \arguments{
-\item{chronology}{A \linkS4class{TurningPoints} (for example from
+\item{chronology}{A \link[=TurningPoints-class]{TurningPoints} (for example from
 \code{\link[=edit_turning_points]{edit_turning_points()}}) or a data frame with columns \code{period} (such
 as \code{"2008-05"} or \code{"2008Q2"}) or \code{time} (decimal time), and \code{type}
 (\code{"peak"} or \code{"trough"}).}
@@ -23,13 +23,13 @@ as \code{"2008-05"} or \code{"2008Q2"}) or \code{time} (decimal time), and \code
 \item{series}{Names of the series dated with the chronology (the
 reference).}
 
-\item{base}{The \linkS4class{Dater} of the other series; by default
+\item{base}{The \link[=Dater-class]{Dater} of the other series; by default
 \code{\link[=bry_boschan]{bry_boschan()}}.}
 
 \item{object}{An \code{ExpertDater} or \code{ExpertChronology} to print.}
 }
 \value{
-An \code{ExpertDater} object (a \linkS4class{Dater}).
+An \code{ExpertDater} object (a \link[=Dater-class]{Dater}).
 }
 \description{
 \code{expert_dater()} dates the series named in \code{series} (the reference) with
@@ -61,7 +61,7 @@ point lies outside the data of the reference.
 \section{Slots}{
 
 \describe{
-\item{\code{base}}{The \linkS4class{Dater} of the other series.}
+\item{\code{base}}{The \link[=Dater-class]{Dater} of the other series.}
 
 \item{\code{chronology}}{Data frame of the expert turning points: \code{time}
 (decimal) and \code{type}.}
@@ -82,7 +82,7 @@ GDP-based business cycle target}. OECD background note, Paris.
 
 Gyomai, G., Ahmad, N. and Astolfi, R. (2017). The OECD system of composite
 leading indicators. In \emph{Handbook on Cyclical Composite Indicators},
-chapter 10, 271--291. Eurostat, Luxembourg.
+chapter 10, 273--291. Eurostat, Luxembourg.
 }
 \seealso{
 \code{\link[=edit_turning_points]{edit_turning_points()}}, \code{\link[=expert_log]{expert_log()}}

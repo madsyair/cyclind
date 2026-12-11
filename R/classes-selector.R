@@ -74,7 +74,7 @@
 #' @references
 #' Gyomai, G., Ahmad, N. and Astolfi, R. (2017). The OECD system of composite
 #' leading indicators. In *Handbook on Cyclical Composite Indicators*,
-#' chapter 10, 271--291. Eurostat, Luxembourg.
+#' chapter 10, 273--291. Eurostat, Luxembourg.
 #' @seealso [cli_build()], [cli_spec()]
 #' @examples
 #' backward_selection()

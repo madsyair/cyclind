@@ -66,6 +66,16 @@
 #'   shortcut for `outliers = robust_outliers(outlier_threshold)`.
 #' @param min_lead Minimum lead of the cross-correlation peak, in periods
 #'   (default 3 months or 1 quarter). Also the minimum lag of a lagging series.
+#' @param max_lead Largest lead, in periods, of a leading candidate:
+#'   a candidate classified as leading whose median lead or
+#'   cross-correlation peak lies beyond it is rejected ("lead beyond
+#'   max_lead"), and so is a lagging candidate lagging by more. The default
+#'   `Inf` sets no bound. The OECD keeps leads over 8 months as "longer
+#'   leading" (Gyomai and Guidetti 2012, p. 9) and aims at 6 to 9 months
+#'   (Gyomai, Ahmad and Astolfi 2017, p. 278), so a bound such as 12 months
+#'   is a choice of the analyst, for example to keep out a lead that no
+#'   economic mechanism explains. It applies to every classifier, after the
+#'   class is decided; it does not apply to the composite.
 #' @param min_median_lead Minimum median lead at turning points (default 1
 #'   month or 0.5 quarter, that is, the median must point to a lead).
 #' @param min_consistency Minimum share of reference turning points that the
@@ -183,7 +193,7 @@ cli_spec <- function(freq = 12, filter = NULL, dater = NULL,
                      aggregator = NULL,
                      transform = c("auto", "log", "none", "test"),
                      seasonal_adjust = FALSE, outlier_threshold = 5,
-                     min_lead = NULL, min_median_lead = NULL,
+                     min_lead = NULL, max_lead = Inf, min_median_lead = NULL,
                      min_consistency = 0.5, max_missed = 0.4,
                      max_extra = 0.4, coincident_band = NULL,
                      min_auc = 0.7, target_lead = NULL,
@@ -278,7 +288,8 @@ cli_spec <- function(freq = 12, filter = NULL, dater = NULL,
     amplitude = amplitude,
     matching = matching,
     twin_threshold = as.numeric(twin_threshold),
-    selector = if (is.null(selector)) backward_selection() else selector
+    selector = if (is.null(selector)) backward_selection() else selector,
+    max_lead = as.numeric(max_lead)
   )
   if (is(spec@outliers, "RobustOutliers")) {
     spec@outlier_threshold <- spec@outliers@threshold
@@ -322,6 +333,12 @@ check_strategy <- function(x, class, name) {
   invisible(TRUE)
 }
 
+# Largest lead of a candidate; specifications saved before 0.2.1 have no
+# bound.
+spec_max_lead <- function(spec) {
+  if (methods::.hasSlot(spec, "max_lead")) spec@max_lead else Inf
+}
+
 # Slots added after 0.1.0, filled with the behaviour of the version that
 # saved the object (used by update() on old specifications).
 upgrade_spec <- function(object) {
@@ -329,7 +346,8 @@ upgrade_spec <- function(object) {
               outliers = robust_outliers(object@outlier_threshold),
               lag_shift = FALSE, extension = no_extension(),
               form = level_form(), amplitude = "mad", matching = "nearest",
-              twin_threshold = 1, selector = backward_selection())
+              twin_threshold = 1, selector = backward_selection(),
+              max_lead = Inf)
   for (nm in names(old)) {
     if (!methods::.hasSlot(object, nm)) attr(object, nm) <- old[[nm]]
   }
@@ -369,6 +387,10 @@ setValidity("CliSpec", function(object) {
                         "defined for growth rates."))
   }
   if (!(object@min_lead >= 0)) msg <- c(msg, "`min_lead` must be >= 0.")
+  ml <- spec_max_lead(object)
+  if (length(ml) != 1L || is.na(ml) || !(ml > 0) || ml < object@min_lead) {
+    msg <- c(msg, "`max_lead` must be a number > 0 and >= `min_lead`.")
+  }
   if (!(object@min_consistency >= 0 && object@min_consistency <= 1)) {
     msg <- c(msg, "`min_consistency` must be in [0, 1].")
   }

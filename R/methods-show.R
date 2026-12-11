@@ -93,6 +93,10 @@ setMethod("show", "CliSpec", function(object) {
     cat("  matching:    largest turning point in the window\n")
   }
   cat(classifier_lines(spec_classifier(object), object), sep = "")
+  if (is.finite(spec_max_lead(object))) {
+    cat("  max lead:    at most ", spec_max_lead(object),
+        " periods (median and peak; lagging: same lag)\n", sep = "")
+  }
   if (methods::.hasSlot(object, "lag_shift") && isTRUE(object@lag_shift)) {
     cat("  lag-shift:   components aligned on the shortest median lead\n")
   }

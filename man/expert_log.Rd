@@ -43,16 +43,16 @@ that a composite can be traced to the judgements behind it.
 \details{
 \code{expert_log()} returns the decisions recorded in an object:
 \itemize{
-\item a \linkS4class{CliResult} or \linkS4class{CciResult}: the reference chronology
+\item a \link[=CliResult-class]{CliResult} or \link[=CciResult-class]{CciResult}: the reference chronology
 given to \code{\link[=cli_build]{cli_build()}} (\code{reference_tp}), its edits
 (\code{\link[=edit_turning_points]{edit_turning_points()}}), the outlier decisions of
 \code{\link[=tramo_outliers]{tramo_outliers()}} (\code{decisions}) with whether each matched an outlier
 found in the data, and a manual composite (\code{\link[=cli_composite]{cli_composite()}} with
 \code{reason});
-\item an \linkS4class{ExpertChronology}: the edits of \code{\link[=edit_turning_points]{edit_turning_points()}};
-\item a \linkS4class{CliSpec}: the reference chronology of an \code{\link[=expert_dater]{expert_dater()}} and
+\item an \link[=ExpertChronology-class]{ExpertChronology}: the edits of \code{\link[=edit_turning_points]{edit_turning_points()}};
+\item a \link[=CliSpec-class]{CliSpec}: the reference chronology of an \code{\link[=expert_dater]{expert_dater()}} and
 the outlier decisions, before they meet the data;
-\item a \linkS4class{CompositeIndex}: the manual composite.
+\item a \link[=CompositeIndex-class]{CompositeIndex}: the manual composite.
 }
 
 The log is a data frame with one row per decision: \code{step}
@@ -84,7 +84,7 @@ GDP-based business cycle target}. OECD background note, Paris.
 
 Gyomai, G., Ahmad, N. and Astolfi, R. (2017). The OECD system of composite
 leading indicators. In \emph{Handbook on Cyclical Composite Indicators},
-chapter 10, 271--291. Eurostat, Luxembourg.
+chapter 10, 273--291. Eurostat, Luxembourg.
 }
 \seealso{
 \code{\link[=edit_turning_points]{edit_turning_points()}}, \code{\link[=expert_dater]{expert_dater()}}, \code{\link[=tramo_outliers]{tramo_outliers()}}

@@ -370,7 +370,24 @@ leading_checks <- function(row, spec) {
 }
 
 classify_row <- function(row, spec) {
-  classify_candidate(spec_classifier(spec), row, spec)
+  bound_lead(classify_candidate(spec_classifier(spec), row, spec), row, spec)
+}
+
+# Upper bound on the lead of a leading candidate and on the lag of a
+# lagging one (`max_lead` of the specification), applied after any
+# classifier: the median lead or the lead of the cross-correlation peak
+# beyond it rejects the candidate.
+bound_lead <- function(out, row, spec) {
+  bound <- spec_max_lead(spec)
+  if (!is.finite(bound) || !out$class %in% c("leading", "lagging")) {
+    return(out)
+  }
+  leads <- c(row$median_lead, row$ccf_lag)
+  sgn <- if (out$class == "leading") 1 else -1
+  if (any(sgn * leads > bound + 1e-8, na.rm = TRUE)) {
+    return(list(class = "rejected", reasons = "lead beyond max_lead"))
+  }
+  out
 }
 
 #' @rdname Classifier-class

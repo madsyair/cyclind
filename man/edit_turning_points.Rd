@@ -14,7 +14,7 @@ edit_turning_points(
 )
 }
 \arguments{
-\item{tp}{A \linkS4class{TurningPoints}, for example
+\item{tp}{A \link[=TurningPoints-class]{TurningPoints}, for example
 \code{turning_points(res)$reference} or the result of
 \code{\link[=date_turning_points]{date_turning_points()}}, or an \code{ExpertChronology}.}
 
@@ -35,7 +35,7 @@ one string for all, or one per change in the order drop, move, add.}
 \item{who}{Optional name of the person who decided.}
 }
 \value{
-An \code{ExpertChronology}: a \linkS4class{TurningPoints} with the log of
+An \code{ExpertChronology}: a \link[=TurningPoints-class]{TurningPoints} with the log of
 its edits (see \code{\link[=expert_log]{expert_log()}}).
 }
 \description{
@@ -73,7 +73,7 @@ GDP-based business cycle target}. OECD background note, Paris.
 
 Gyomai, G., Ahmad, N. and Astolfi, R. (2017). The OECD system of composite
 leading indicators. In \emph{Handbook on Cyclical Composite Indicators},
-chapter 10, 271--291. Eurostat, Luxembourg.
+chapter 10, 273--291. Eurostat, Luxembourg.
 }
 \seealso{
 \code{\link[=cli_build]{cli_build()}} (\code{reference_tp}), \code{\link[=expert_log]{expert_log()}}

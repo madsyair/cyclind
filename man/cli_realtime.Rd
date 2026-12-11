@@ -7,7 +7,7 @@
 cli_realtime(x, origins, reselect = TRUE)
 }
 \arguments{
-\item{x}{A \linkS4class{CliResult} with a composite (the final run).}
+\item{x}{A \link[=CliResult-class]{CliResult} with a composite (the final run).}
 
 \item{origins}{Origins: decimal times or periods such as \code{"2015-06"} or
 \code{"2015Q2"}, within the data of \code{x}.}
@@ -42,7 +42,7 @@ the time? The two-sided filter revises the end of every cycle as data
 come in; the revision of the end point is what the comparison measures.
 }
 \details{
-\strong{Data at each origin.} When the \linkS4class{CandidateSet} holds a data
+\strong{Data at each origin.} When the \link[=CandidateSet-class]{CandidateSet} holds a data
 vintage named by the origin (\code{vintages} in \code{\link[=cli_candidates]{cli_candidates()}}, names
 such as \code{"2015-06"}, \code{"2015Q2"} or decimal time), its values replace the
 final data up to the origin, column by column (columns missing from the
@@ -77,7 +77,7 @@ attr(rt, "summary")
 \references{
 Gyomai, G., Ahmad, N. and Astolfi, R. (2017). The OECD system of composite
 leading indicators. In \emph{Handbook on Cyclical Composite Indicators},
-chapter 10, 271--291. Eurostat, Luxembourg.
+chapter 10, 273--291. Eurostat, Luxembourg.
 
 Gyomai, G. and Guidetti, E. (2012). \emph{OECD System of Composite Leading
 Indicators}. OECD Publishing, Paris.

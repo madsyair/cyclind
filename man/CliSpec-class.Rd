@@ -15,11 +15,11 @@ and change it with \code{update()}.
 \describe{
 \item{\code{freq}}{Data frequency, 4 or 12.}
 
-\item{\code{filter}}{A \linkS4class{CycleFilter}.}
+\item{\code{filter}}{A \link[=CycleFilter-class]{CycleFilter}.}
 
-\item{\code{dater}}{A \linkS4class{Dater}.}
+\item{\code{dater}}{A \link[=Dater-class]{Dater}.}
 
-\item{\code{aggregator}}{An \linkS4class{Aggregator}.}
+\item{\code{aggregator}}{An \link[=Aggregator-class]{Aggregator}.}
 
 \item{\code{transform}}{\code{"auto"}, \code{"log"} or \code{"none"}.}
 
@@ -29,6 +29,9 @@ and change it with \code{update()}.
 an outlier and replaced by interpolation (\code{Inf} disables).}
 
 \item{\code{min_lead}}{Minimum lead (periods) of the cross-correlation peak.}
+
+\item{\code{max_lead}}{Largest lead (periods) of a leading candidate, and largest
+lag of a lagging one (\code{Inf}: no bound).}
 
 \item{\code{min_median_lead}}{Minimum median lead at turning points.}
 
@@ -65,18 +68,18 @@ harness; empty to skip it.}
 \item{\code{holidays}}{List of \code{\link[=holiday_effect]{holiday_effect()}} objects removed during seasonal
 adjustment.}
 
-\item{\code{classifier}}{A \linkS4class{Classifier}: the rule that labels series
+\item{\code{classifier}}{A \link[=Classifier-class]{Classifier}: the rule that labels series
 leading, coincident, lagging or rejected.}
 
-\item{\code{outliers}}{An \linkS4class{OutlierTreatment}.}
+\item{\code{outliers}}{An \link[=OutlierTreatment-class]{OutlierTreatment}.}
 
 \item{\code{lag_shift}}{Logical; shift the components so that their median leads
 align before aggregation (OECD lag-shifting)?}
 
-\item{\code{extension}}{An \linkS4class{Extension}: forecasts appended to each series
+\item{\code{extension}}{An \link[=Extension-class]{Extension}: forecasts appended to each series
 before the cycle filter.}
 
-\item{\code{form}}{A \linkS4class{CycleForm}: the cycle of the level or of the growth
+\item{\code{form}}{A \link[=CycleForm-class]{CycleForm}: the cycle of the level or of the growth
 rate of each series.}
 
 \item{\code{amplitude}}{Measure that matches the amplitude of the composite index
@@ -89,7 +92,7 @@ paired with a reference turning point: \code{"nearest"} or \code{"maximum"}.}
 \item{\code{twin_threshold}}{Absolute correlation of two candidate cycles from
 which the weaker one is dropped before aggregation.}
 
-\item{\code{selector}}{A \linkS4class{Selector}: how \code{\link[=cli_build]{cli_build()}} searches the
+\item{\code{selector}}{A \link[=Selector-class]{Selector}: how \code{\link[=cli_build]{cli_build()}} searches the
 components.}
 }}
 

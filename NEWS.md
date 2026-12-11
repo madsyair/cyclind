@@ -28,6 +28,14 @@
   With a large pool that composite can be large and mixed; the full path
   compares about n^2/2 composites, so check it out of sample
   (`oos_cutoffs`).
+* `cli_spec(max_lead = )` (also through `oecd_spec()`): an optional upper
+  bound, in periods, on the lead of a leading candidate and the lag of a
+  lagging one. A candidate whose median lead or cross-correlation peak lies
+  beyond it is rejected ("lead beyond max_lead"), whatever the classifier.
+  The default `Inf` changes nothing: the OECD keeps leads over 8 months as
+  "longer leading" (GG12 p. 9), so the bound is the analyst's choice, for
+  example to keep out leads of 20 months that no economic mechanism
+  explains (PKRT study, 2026-12).
 * `oecd_classifier(rule = "document")` (class `OecdDocumentClassifier`)
   applies only the rule written in the OECD documents: the class follows
   the median lead at turning points (Gyomai and Guidetti 2012, p. 9) with
@@ -174,6 +182,11 @@
   noise (by up to 0.17), the leading columns are unchanged.
 
 ## Documentation
+
+* The page range of Gyomai, Ahmad and Astolfi (2017) is 273--291 in every
+  reference (`?Selector`, `?cli_realtime`, `?expert_dater`, `?expert_log`,
+  `?edit_turning_points` had 271--291); chapter 10 of the Eurostat
+  handbook starts on p. 273.
 
 * `?cli_validate` and `?cli_quality` say that the probability scores are
   pseudo out-of-sample: only the logit is re-estimated recursively, while

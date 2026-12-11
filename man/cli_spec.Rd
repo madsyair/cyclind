@@ -13,6 +13,7 @@ cli_spec(
   seasonal_adjust = FALSE,
   outlier_threshold = 5,
   min_lead = NULL,
+  max_lead = Inf,
   min_median_lead = NULL,
   min_consistency = 0.5,
   max_missed = 0.4,
@@ -44,12 +45,12 @@ cli_spec(
 \arguments{
 \item{freq}{Data frequency: 12 (monthly) or 4 (quarterly).}
 
-\item{filter}{A \linkS4class{CycleFilter}; default \code{\link[=hp_double_filter]{hp_double_filter()}}.}
+\item{filter}{A \link[=CycleFilter-class]{CycleFilter}; default \code{\link[=hp_double_filter]{hp_double_filter()}}.}
 
-\item{dater}{A \linkS4class{Dater}; default \code{\link[=bry_boschan]{bry_boschan()}} for monthly and
+\item{dater}{A \link[=Dater-class]{Dater}; default \code{\link[=bry_boschan]{bry_boschan()}} for monthly and
 \code{\link[=bbq]{bbq()}} for quarterly data.}
 
-\item{aggregator}{An \linkS4class{Aggregator}; default \code{\link[=equal_weight]{equal_weight()}}, which
+\item{aggregator}{An \link[=Aggregator-class]{Aggregator}; default \code{\link[=equal_weight]{equal_weight()}}, which
 after the last date with all components adds the average change of the
 available components to the previous value
 (\code{equal_weight(ragged_edge = "level")} takes the plain mean).}
@@ -87,6 +88,17 @@ shortcut for \code{outliers = robust_outliers(outlier_threshold)}.}
 
 \item{min_lead}{Minimum lead of the cross-correlation peak, in periods
 (default 3 months or 1 quarter). Also the minimum lag of a lagging series.}
+
+\item{max_lead}{Largest lead, in periods, of a leading candidate:
+a candidate classified as leading whose median lead or
+cross-correlation peak lies beyond it is rejected ("lead beyond
+max_lead"), and so is a lagging candidate lagging by more. The default
+\code{Inf} sets no bound. The OECD keeps leads over 8 months as "longer
+leading" (Gyomai and Guidetti 2012, p. 9) and aims at 6 to 9 months
+(Gyomai, Ahmad and Astolfi 2017, p. 278), so a bound such as 12 months
+is a choice of the analyst, for example to keep out a lead that no
+economic mechanism explains. It applies to every classifier, after the
+class is decided; it does not apply to the composite.}
 
 \item{min_median_lead}{Minimum median lead at turning points (default 1
 month or 0.5 quarter, that is, the median must point to a lead).}
@@ -144,10 +156,10 @@ its end (the X-13 forecast horizon); otherwise the series are adjusted
 with X-11 without forecasts, with a warning
 (\code{cyclind_warning_holiday_horizon}).}
 
-\item{classifier}{A \linkS4class{Classifier}; default \code{\link[=cyclind_classifier]{cyclind_classifier()}}. Use
+\item{classifier}{A \link[=Classifier-class]{Classifier}; default \code{\link[=cyclind_classifier]{cyclind_classifier()}}. Use
 \code{\link[=oecd_classifier]{oecd_classifier()}} for the OECD median-lead rule.}
 
-\item{outliers}{An \linkS4class{OutlierTreatment}; default
+\item{outliers}{An \link[=OutlierTreatment-class]{OutlierTreatment}; default
 \code{robust_outliers(outlier_threshold)}. Use \code{\link[=tramo_outliers]{tramo_outliers()}} for the
 OECD treatment.}
 
@@ -158,17 +170,17 @@ shortest median lead of the components before aggregation (default
 without delayed components" (Gyomai, Ahmad and Astolfi 2017, p. 287).
 Values moved past the last date of the data are dropped.}
 
-\item{extension}{An \linkS4class{Extension}; default \code{\link[=ar_extension]{ar_extension()}}: each
+\item{extension}{An \link[=Extension-class]{Extension}; default \code{\link[=ar_extension]{ar_extension()}}: each
 series is extended by one year of AR forecasts before the cycle filter
 (a choice of cyclind; \code{ar_extension(h = 6)} for the six months of
 ARIMA forecasts of CIF (Vraná, 2020); the OECD extends with 2 to 6
 months of TRAMO
 forecasts, Gyomai, Ahmad and Astolfi 2017, p. 284, see
-\linkS4class{Extension}). Use \code{\link[=no_extension]{no_extension()}} for no extension. The
+\link[=Extension-class]{Extension}). Use \code{\link[=no_extension]{no_extension()}} for no extension. The
 extension is separate from the outlier treatment: switching outliers
 off with \code{\link[=update]{update()}} keeps it.}
 
-\item{form}{A \linkS4class{CycleForm}: \code{\link[=level_form]{level_form()}} (default, the growth
+\item{form}{A \link[=CycleForm-class]{CycleForm}: \code{\link[=level_form]{level_form()}} (default, the growth
 cycle) or \code{\link[=growth_form]{growth_form()}} (growth rate cycle).
 Without \code{filter}, the growth form uses \code{\link[=hp_smoother]{hp_smoother()}}.
 The growth form is experimental: the thresholds were calibrated for
@@ -203,13 +215,13 @@ is kept (default 0.99, as in CIF, Vraná 2020). The twins dropped are
 listed in the
 audit log and in a warning. 1 drops identical cycles only.}
 
-\item{selector}{A \linkS4class{Selector}: how \code{\link[=cli_build]{cli_build()}} searches the
+\item{selector}{A \link[=Selector-class]{Selector}: how \code{\link[=cli_build]{cli_build()}} searches the
 components. \code{NULL} means \code{\link[=backward_selection]{backward_selection()}}, the selection loop;
 \code{\link[=loss_selection]{loss_selection()}} minimises a loss function, after the heuristic
 search of the OECD (Gyomai, Ahmad and Astolfi 2017, pp. 279--280).}
 }
 \value{
-A \linkS4class{CliSpec} object.
+A \link[=CliSpec-class]{CliSpec} object.
 }
 \description{
 Collects every methodological choice in one validated object. Arguments

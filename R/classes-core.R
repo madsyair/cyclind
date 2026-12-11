@@ -17,6 +17,8 @@
 #' @slot outlier_threshold Robust z-score above which a change is treated as
 #'   an outlier and replaced by interpolation (`Inf` disables).
 #' @slot min_lead Minimum lead (periods) of the cross-correlation peak.
+#' @slot max_lead Largest lead (periods) of a leading candidate, and largest
+#'   lag of a lagging one (`Inf`: no bound).
 #' @slot min_median_lead Minimum median lead at turning points.
 #' @slot min_consistency Minimum share of reference turning points led.
 #' @slot max_missed,max_extra Maximum shares of missed and extra turning
@@ -72,8 +74,9 @@ setClass("CliSpec", representation(
   oos_cutoffs = "numeric", holidays = "list", classifier = "Classifier",
   outliers = "OutlierTreatment", lag_shift = "logical",
   extension = "Extension", form = "CycleForm", amplitude = "character",
-  matching = "character", twin_threshold = "numeric", selector = "Selector"
-), prototype(holidays = list(), classifier = cyclind_classifier(),
+  matching = "character", twin_threshold = "numeric", selector = "Selector",
+  max_lead = "numeric"
+), prototype(max_lead = Inf, holidays = list(), classifier = cyclind_classifier(),
              outliers = robust_outliers(5), lag_shift = FALSE,
              extension = no_extension(), form = level_form(),
              amplitude = "mad", matching = "nearest", twin_threshold = 0.99,

@@ -135,7 +135,7 @@ same_time <- function(a, b) abs(a - b) < 1e-6
 #'
 #' Gyomai, G., Ahmad, N. and Astolfi, R. (2017). The OECD system of composite
 #' leading indicators. In *Handbook on Cyclical Composite Indicators*,
-#' chapter 10, 271--291. Eurostat, Luxembourg.
+#' chapter 10, 273--291. Eurostat, Luxembourg.
 #' @seealso [edit_turning_points()], [expert_dater()], [tramo_outliers()]
 #' @examples
 #' sim <- simulate_cycles(seed = 1)
@@ -332,7 +332,7 @@ check_chronology_range <- function(chron, x, name = "reference_tp") {
 #'
 #' Gyomai, G., Ahmad, N. and Astolfi, R. (2017). The OECD system of composite
 #' leading indicators. In *Handbook on Cyclical Composite Indicators*,
-#' chapter 10, 271--291. Eurostat, Luxembourg.
+#' chapter 10, 273--291. Eurostat, Luxembourg.
 #' @seealso [edit_turning_points()], [expert_log()]
 #' @examples
 #' chron <- data.frame(period = c("2001-02", "2002-06", "2008-05"),
@@ -466,7 +466,7 @@ expert_reference_spec <- function(spec, reference_tp, candidates) {
 #'
 #' Gyomai, G., Ahmad, N. and Astolfi, R. (2017). The OECD system of composite
 #' leading indicators. In *Handbook on Cyclical Composite Indicators*,
-#' chapter 10, 271--291. Eurostat, Luxembourg.
+#' chapter 10, 273--291. Eurostat, Luxembourg.
 #' @seealso [cli_build()] (`reference_tp`), [expert_log()]
 #' @examples
 #' sim <- simulate_cycles(seed = 1)
