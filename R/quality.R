@@ -214,8 +214,13 @@ setMethod("quality_criteria", "OecdClassifier", function(classifier, row,
           sprintf(">= %s", round(band[["coincident"]], 3)), chk[["lead"]]),
     q_row(i, "mean lead at turning points", row$mean_lead, "", NA),
     q_row(i, "standard deviation of the lead", row$sd_lead, "", NA),
-    q_row(i, "cross-correlation lead", row$ccf_lag, "close to median lead",
-          NA),
+    if (oecd_peak_lead(classifier)) {
+      q_row(g, "cross-correlation lead", row$ccf_lag,
+            sprintf(">= %s", round(band[["coincident"]], 3)), chk[["peak"]])
+    } else {
+      q_row(i, "cross-correlation lead", row$ccf_lag, "close to median lead",
+            NA)
+    },
     q_row(i, "peak cross-correlation", row$ccf_r, "", NA),
     q_row(i, "share of missed turning points", share(row$missed), "", NA),
     q_row(i, "share of extra turning points", share(row$extra), "", NA)

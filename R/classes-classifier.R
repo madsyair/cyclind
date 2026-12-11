@@ -12,8 +12,8 @@
 #'   concordance and Granger causality. The thresholds are the fields of the
 #'   [CliSpec-class] and were calibrated by Monte Carlo simulation.
 #' * `oecd_classifier()`: the OECD classification by the median lead, in
-#'   two forms. `rule = "cyclind"` (the default, with unchanged results) adds
-#'   the thresholds of cyclind listed below; `rule = "document"` applies only
+#'   two forms. `rule = "cyclind"` (the default) adds the thresholds of
+#'   cyclind listed below; `rule = "document"` applies only
 #'   what the OECD documents write, with the cross-check of the lag of the
 #'   cross-correlation peak.
 #'
@@ -21,7 +21,11 @@
 #' at turning points (Gyomai and Guidetti 2012, "GG12", p. 9): coincident
 #' within +/- `coincident` months, leading from `coincident` months on
 #' ("shorter/medium" up to `long` months, "longer" beyond) and lagging at
-#' `-coincident` months or less. The OECD also evaluates candidates by the
+#' `-coincident` months or less. The table of GG12 writes "between +/- 2
+#' months" for coincident and "between 2 months to 8 months" for leading,
+#' so that 2 months falls in both; cyclind reads coincident as the open
+#' interval (-2, 2), leading as 2 months or more and lagging as -2 months
+#' or less, as FG12 (p. 5) counts a lead of 2 months as leading. The OECD also evaluates candidates by the
 #' length and consistency of the lead, by cyclical conformity and by missing
 #' or extra cycles, but names these criteria without thresholds or tests
 #' (GG12 p. 8; Gyomai, Ahmad and Astolfi 2017, "GAA17", pp. 285--286). The
@@ -41,6 +45,7 @@
 #' | missed, extra cycles | no threshold (GG12 p. 8) | <= 0.4 (c) | shown |
 #' | conformity | no threshold (GG12 p. 8) | concordance test (c) | shown |
 #' | peak lag | near median lead (GAA17 p. 286) | in band (c) | 6 months (c) |
+#' | peak lead of the composite | >= 2 months (FG12 p. 5) | `peak_lead` | `peak_lead` |
 #' | quarterly data | monthly system (GG12 p. 6) | in quarters (c) | same |
 #'
 #' **Choices of cyclind in `rule = "cyclind"`.** (1) `min_matched`
@@ -53,9 +58,22 @@
 #' test (Kiefer and Vogelsang 2005; see [cli_assess()]). A coincident series
 #' must, in addition, have its cross-correlation peak strictly inside the
 #' coincident band (lags -1 to 1 for monthly data, lag 0 for quarterly
-#' data); otherwise it is rejected ("ccf lag"). The leading and lagging
-#' rules do not use the lag of the peak. (3) Thresholds are given in months
-#' and converted to quarters for quarterly data.
+#' data); otherwise it is rejected ("ccf lag"). (3) Thresholds are given in
+#' months and converted to quarters for quarterly data.
+#'
+#' **Lead of the cross-correlation peak of a composite** (`peak_lead =
+#' TRUE`, the default from 0.2.1, in both rules). A composite validated as
+#' leading ([cli_validate()], the selection loop of [cli_build()] and the
+#' scorecard) must also have its cross-correlation peak at a lead of at
+#' least `coincident` months, after the desired outcome of a CLI in the
+#' OECD evaluation of 2012: "mean, median and peak lead above or equal to 2
+#' months" (FG12 p. 5). The check is part of `leading_criteria()` only; the
+#' classification of the candidates does not use it, since the OECD keeps
+#' components whose peak lies at lag 0 (consumer confidence and tourism in
+#' the CLI of Indonesia, `inst/calibration/oecd-idn-components.csv`).
+#' Before 0.2.1 a composite whose peak lagged the reference by 3 months
+#' passed as leading when its median lead was 2 months or more;
+#' `peak_lead = FALSE` gives that rule back.
 #'
 #' These choices are stricter than OECD practice. In its 2012 evaluation
 #' against GDP, the OECD found 1 missed and 5 extra turning points for 8 of
@@ -107,6 +125,9 @@
 #' @param rule `"cyclind"` (the default) for the OECD table with the
 #'   thresholds of cyclind, `"document"` for the rule of the OECD documents
 #'   with the cross-check of the lag (an `OecdDocumentClassifier`).
+#' @param peak_lead Require the cross-correlation peak of a composite
+#'   validated as leading to lie at a lead of at least `coincident` months
+#'   (FG12 p. 5; see above). `FALSE` gives the rule of cyclind 0.2.0.
 #' @param ccf_tolerance Largest distance, in months, between the lead of the
 #'   cross-correlation peak and the median lead with `rule = "document"`
 #'   (converted to quarters for quarterly data). A choice of cyclind; see
@@ -146,7 +167,8 @@ setClass("CyclindClassifier", contains = "Classifier")
 #' @rdname Classifier-class
 setClass("OecdClassifier", contains = "Classifier",
          representation(coincident = "numeric", long = "numeric",
-                        min_matched = "numeric", conformity = "logical"))
+                        min_matched = "numeric", conformity = "logical",
+                        peak_lead = "logical"))
 
 #' @rdname Classifier-class
 setClass("OecdDocumentClassifier", contains = "OecdClassifier",
@@ -165,8 +187,9 @@ cyclind_classifier <- function() {
 oecd_classifier <- function(coincident = 2, long = 8, min_matched = 3,
                             conformity = TRUE,
                             rule = c("cyclind", "document"),
-                            ccf_tolerance = 6) {
+                            ccf_tolerance = 6, peak_lead = TRUE) {
   rule <- match.arg(rule)
+  check_flag(peak_lead, "peak_lead")
   if (rule == "document") {
     if (!missing(conformity) && isTRUE(conformity)) {
       cyclind_abort(paste("`conformity` applies to `rule = \"cyclind\"`",
@@ -176,14 +199,10 @@ oecd_classifier <- function(coincident = 2, long = 8, min_matched = 3,
     }
     return(oecd_document_classifier(
       coincident, long, if (missing(min_matched)) 1 else min_matched,
-      ccf_tolerance))
+      ccf_tolerance, peak_lead))
   }
   check_oecd_table(coincident, long, min_matched)
-  if (!is.logical(conformity) || length(conformity) != 1L ||
-      is.na(conformity)) {
-    cyclind_abort("`conformity` must be TRUE or FALSE.",
-                  "cyclind_error_argument")
-  }
+  check_flag(conformity, "conformity")
   label <- if (conformity) {
     "OECD: median lead at turning points, cyclical conformity"
   } else {
@@ -191,7 +210,8 @@ oecd_classifier <- function(coincident = 2, long = 8, min_matched = 3,
   }
   new("OecdClassifier", label = label,
       coincident = as.numeric(coincident), long = as.numeric(long),
-      min_matched = as.numeric(min_matched), conformity = conformity)
+      min_matched = as.numeric(min_matched), conformity = conformity,
+      peak_lead = peak_lead)
 }
 
 # Arguments of the OECD median-lead table (GG12 p. 9).
@@ -209,7 +229,7 @@ check_oecd_table <- function(coincident, long, min_matched) {
 # The rule of the OECD documents: the median-lead table and the cross-check
 # of the lag of the cross-correlation peak (GG12 pp. 8-9; GAA17 p. 286).
 oecd_document_classifier <- function(coincident, long, min_matched,
-                                     ccf_tolerance) {
+                                     ccf_tolerance, peak_lead = TRUE) {
   check_oecd_table(coincident, long, min_matched)
   check_number(ccf_tolerance, "ccf_tolerance", lower = 0)
   new("OecdDocumentClassifier",
@@ -217,7 +237,7 @@ oecd_document_classifier <- function(coincident, long, min_matched,
                     "lag of the cross-correlation peak"),
       coincident = as.numeric(coincident), long = as.numeric(long),
       min_matched = as.numeric(min_matched), conformity = FALSE,
-      ccf_tolerance = as.numeric(ccf_tolerance))
+      peak_lead = peak_lead, ccf_tolerance = as.numeric(ccf_tolerance))
 }
 
 # Conformity setting of an OECD classifier; classifiers saved before 0.6.0
@@ -225,6 +245,13 @@ oecd_document_classifier <- function(coincident, long, min_matched,
 oecd_conformity <- function(classifier) {
   methods::.hasSlot(classifier, "conformity") &&
     isTRUE(classifier@conformity)
+}
+
+# Peak-lead check of an OECD classifier (FG12 p. 5); classifiers saved
+# before 0.2.1 have none and keep the rule they were created with.
+oecd_peak_lead <- function(classifier) {
+  methods::.hasSlot(classifier, "peak_lead") &&
+    isTRUE(classifier@peak_lead)
 }
 
 #' @rdname Classifier-class
@@ -259,6 +286,10 @@ setMethod("show", "OecdClassifier", function(object) {
       if (oecd_conformity(object)) {
         "; cyclical conformity and few missed or extra cycles"
       }, "\n", sep = "")
+  if (oecd_peak_lead(object)) {
+    cat("  composite: cross-correlation peak lead >= ", object@coincident,
+        " months\n", sep = "")
+  }
   invisible(object)
 })
 

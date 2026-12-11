@@ -7,7 +7,16 @@
 #' * `backward_selection()` (the default): the selection loop of
 #'   [cli_build()]. It starts from all leading candidates and removes, one
 #'   at a time, the component whose removal gives the best composite until
-#'   the composite meets the leading criteria.
+#'   the composite meets the leading criteria. With `stop = "full"` the
+#'   removal goes on down to `min_components` (`max_iter` does not apply)
+#'   and the composite with the highest score among those that pass is
+#'   kept (the highest score of all when none passes); the audit log ends
+#'   with a row "chosen". The first composite that passes can be large and
+#'   mixed when the pool is large; the full path avoids that, but compares
+#'   about \eqn{n^2/2} composites on the same data, so that passing the
+#'   criteria says even less about performance out of sample: check it with
+#'   `oos_cutoffs` ([cli_selection_bias()]). [cci_build()] reads the same
+#'   rule from the specification.
 #' * `loss_selection()`: a heuristic search for the combination of
 #'   components that minimises a loss function, after the OECD workflow:
 #'   "With a heuristic search several combinations of the series from the
@@ -55,6 +64,8 @@
 #' score, and the specification, and returns a list with the `composite`,
 #' its `validation` and the `audit` rows.
 #'
+#' @param stop `"first_pass"` (the default, the loop of cyclind 0.2.0) or
+#'   `"full"` (full backward elimination; see above).
 #' @param weights Named weights of the loss terms (see **Loss**); missing
 #'   names keep the weight 1.
 #' @param search `"stepwise"` (forward-backward) or `"random"`.
@@ -67,6 +78,7 @@
 #' @seealso [cli_build()], [cli_spec()]
 #' @examples
 #' backward_selection()
+#' backward_selection(stop = "full")
 #' loss_selection(weights = c(missed = 2, correlation = 0.5))
 #' \donttest{
 #' sim <- simulate_cycles(seed = 1)
@@ -83,7 +95,9 @@ NULL
 setClass("Selector", representation("VIRTUAL", label = "character"))
 
 #' @rdname Selector-class
-setClass("BackwardSelection", contains = "Selector")
+setClass("BackwardSelection", contains = "Selector",
+         representation(stop = "character"),
+         prototype(stop = "first_pass"))
 
 #' @rdname Selector-class
 setClass("LossSelection", contains = "Selector",
@@ -94,8 +108,15 @@ loss_terms <- c("missed", "extra", "sd_lead", "correlation", "lead")
 
 #' @rdname Selector-class
 #' @export
-backward_selection <- function() {
-  new("BackwardSelection", label = "backward elimination")
+backward_selection <- function(stop = c("first_pass", "full")) {
+  stop <- match.arg(stop)
+  new("BackwardSelection",
+      label = if (stop == "full") {
+        "backward elimination, full (best passing composite)"
+      } else {
+        "backward elimination"
+      },
+      stop = stop)
 }
 
 #' @rdname Selector-class
@@ -139,7 +160,24 @@ setGeneric("search_components",
 #' @rdname Selector-class
 setMethod("search_components", "BackwardSelection",
           function(selector, comps, evaluate, spec, first_action) {
-  elimination_loop(comps, evaluate, spec, first_action)
+  elimination_loop(comps, evaluate, spec, first_action,
+                   stop = selection_stop(selector))
+})
+
+# Stopping rule of the backward elimination: "first_pass" or "full".
+# Selectors that are not a backward elimination, and objects saved before
+# 0.2.1, stop at the first composite that passes. Also read by cci_build(),
+# whose selection loop is always a backward elimination.
+setGeneric("selection_stop", function(selector) {
+  standardGeneric("selection_stop")
+})
+setMethod("selection_stop", "Selector", function(selector) "first_pass")
+setMethod("selection_stop", "BackwardSelection", function(selector) {
+  if (methods::.hasSlot(selector, "stop") && length(selector@stop) == 1L) {
+    selector@stop
+  } else {
+    "first_pass"
+  }
 })
 
 #' @rdname Selector-class

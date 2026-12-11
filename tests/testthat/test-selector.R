@@ -106,3 +106,71 @@ test_that("a stepwise search adds a candidate back when it helps", {
                                 c("a", "b", "c"), ev, spec, "start")
   expect_identical(out1$composite, c("a", "b", "c"))
 })
+
+# Full backward elimination (review of the PKRT study, 2026-12-11): the loop
+# of 0.2.0 stops at the first composite that passes; with a large pool that
+# composite can be large and mixed.
+mock_by_size <- function(scores, passing) {
+  function(cs) {
+    k <- as.character(length(cs))
+    v <- new("CliValidation", turning_points = data.frame(
+      n_ref = 6, missed = 0, extra = 0, ccf_lag = 3, median_lead = 3,
+      pct_led = 1, concordance = 0.9), probability = data.frame(),
+      out_of_sample = data.frame(), passed = length(cs) %in% passing,
+      failed = character(0))
+    list(composite = cs, validation = v, score = scores[[k]])
+  }
+}
+
+test_that("backward_selection(stop = 'full') keeps the best passing composite", {
+  ev <- mock_by_size(c(`6` = 0, `5` = 1, `4` = 12, `3` = 15, `2` = 11),
+                     passing = 2:4)
+  comps <- letters[1:6]
+  first <- suppressWarnings(search_components(
+    backward_selection(), comps, ev, cli_spec(min_components = 2), "start"))
+  expect_length(first$composite, 4L)
+  expect_match(utils::tail(first$audit$action, 1), "accepted")
+  spec <- cli_spec(min_components = 2, max_iter = 2)
+  full <- suppressWarnings(search_components(
+    backward_selection(stop = "full"), comps, ev, spec, "start"))
+  # max_iter does not cut the full elimination short
+  expect_true(any(full$audit$n_components == 2L))
+  expect_length(full$composite, 3L)
+  last <- utils::tail(full$audit, 1)
+  expect_match(last$action, "chosen")
+  expect_equal(last$n_components, 3L)
+  expect_equal(last$score, 15)
+  expect_identical(names(full$audit), names(first$audit))
+})
+
+test_that("full elimination falls back on the best score when none passes", {
+  ev <- mock_by_size(c(`4` = 1, `3` = 5, `2` = 2), passing = integer(0))
+  spec <- cli_spec(min_components = 2)
+  out <- suppressWarnings(search_components(
+    backward_selection(stop = "full"), letters[1:4], ev, spec, "start"))
+  expect_length(out$composite, 3L)
+  expect_false(out$validation@passed)
+  expect_match(utils::tail(out$audit$action, 1), "none passes")
+})
+
+test_that("the stopping rule is checked, printed and read by cci_build", {
+  expect_error(backward_selection(stop = "all"))
+  expect_equal(backward_selection()@stop, "first_pass")
+  expect_output(show(backward_selection(stop = "full")), "full")
+  expect_equal(cyclind:::selection_stop(backward_selection(stop = "full")),
+               "full")
+  expect_equal(cyclind:::selection_stop(loss_selection()), "first_pass")
+  old <- backward_selection()
+  attr(old, "stop") <- NULL
+  expect_equal(cyclind:::selection_stop(old), "first_pass")
+})
+
+test_that("cli_build and cci_build run the full elimination", {
+  cand <- sim_candidates(seed = 1)
+  spec <- cli_spec(selector = backward_selection(stop = "full"))
+  res <- suppressWarnings(cli_build(cand, spec))
+  expect_match(utils::tail(audit_log(res)$action, 1), "^chosen")
+  expect_output(show(spec), "full")
+  ci <- suppressWarnings(cci_build(cand, spec))
+  expect_match(utils::tail(audit_log(ci)$action, 1), "^chosen")
+})

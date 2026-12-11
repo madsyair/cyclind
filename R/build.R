@@ -7,8 +7,11 @@
 #' selection loop removes, one at a time, the component whose removal gives
 #' the best composite (backward elimination) and tests again. The loop stops
 #' when the composite passes, when `spec@min_components` components remain or
-#' after `spec@max_iter` iterations. Every iteration is written to the audit
-#' log ([audit_log()]).
+#' after `spec@max_iter` iterations. With `selector =
+#' backward_selection(stop = "full")` it goes on down to
+#' `spec@min_components` and keeps the best composite that passes (see
+#' [Selector-class]). Every iteration is written to the audit log
+#' ([audit_log()]).
 #'
 #' When `spec@lag_shift` is `TRUE`, every composite is built from components
 #' shifted so that their median leads align on the shortest one (OECD
@@ -225,25 +228,36 @@ warn_few_components <- function(comps) {
 
 # Backward elimination shared by the leading and coincident composites:
 # `evaluate(components)` returns the composite, its validation and its score.
-elimination_loop <- function(comps, evaluate, spec, first_action) {
+# With `stop = "first_pass"` the loop stops at the first composite that
+# passes; with `stop = "full"` it removes components down to
+# `spec@min_components` (whatever `spec@max_iter`) and keeps the composite
+# with the highest score among those that pass, or the highest score of all
+# when none passes.
+elimination_loop <- function(comps, evaluate, spec, first_action,
+                             stop = c("first_pass", "full")) {
+  stop <- match.arg(stop)
+  full <- stop == "full"
   current <- evaluate(comps)
   rows <- list(audit_row(1L, first_action, comps, current$validation,
                          current$score, spec))
+  path <- list(list(comps = comps, res = current))
   iter <- 1L
   repeat {
-    if (current$validation@passed) {
+    if (!full && current$validation@passed) {
       rows[[length(rows) + 1L]] <- audit_row(iter, "accepted: all criteria met",
                                              comps, current$validation,
                                              current$score, spec)
       break
     }
     if (length(comps) <= spec@min_components) {
-      rows[[length(rows) + 1L]] <- audit_row(
-        iter, "stopped: minimum number of components reached", comps,
-        current$validation, current$score, spec)
+      if (!full) {
+        rows[[length(rows) + 1L]] <- audit_row(
+          iter, "stopped: minimum number of components reached", comps,
+          current$validation, current$score, spec)
+      }
       break
     }
-    if (iter >= spec@max_iter) {
+    if (!full && iter >= spec@max_iter) {
       rows[[length(rows) + 1L]] <- audit_row(
         iter, "stopped: maximum number of iterations", comps,
         current$validation, current$score, spec)
@@ -256,13 +270,40 @@ elimination_loop <- function(comps, evaluate, spec, first_action) {
     dropped <- comps[best]
     comps <- setdiff(comps, dropped)
     current <- trials[[best]]
+    path[[length(path) + 1L]] <- list(comps = comps, res = current)
     rows[[length(rows) + 1L]] <- audit_row(iter, sprintf("dropped %s", dropped),
                                            comps, current$validation,
                                            current$score, spec)
+  }
+  if (full) {
+    pick <- best_on_path(path)
+    comps <- path[[pick$index]]$comps
+    current <- path[[pick$index]]$res
+    rows[[length(rows) + 1L]] <- audit_row(iter, pick$action, comps,
+                                           current$validation, current$score,
+                                           spec)
   }
   audit <- do.call(rbind, rows)
   rownames(audit) <- NULL
   warn_few_components(comps)
   list(composite = current$composite, validation = current$validation,
        audit = audit)
+}
+
+# Step of a full elimination path to keep: the highest score among the
+# composites that pass, or of all when none passes (first one on ties).
+best_on_path <- function(path) {
+  passed <- vapply(path, function(p) isTRUE(p$res$validation@passed),
+                   logical(1))
+  scores <- vapply(path, function(p) p$res$score, numeric(1))
+  if (any(passed)) {
+    idx <- which(passed)[which.max(scores[passed])]
+    action <- sprintf(paste("chosen: highest score of the %d composites",
+                            "that pass (full elimination)"), sum(passed))
+  } else {
+    idx <- which.max(scores)
+    action <- paste("chosen: highest score, none passes",
+                    "(full elimination)")
+  }
+  list(index = idx, action = action)
 }

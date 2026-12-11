@@ -35,7 +35,7 @@ extension of cyclind, not an OECD rule).}
 
 \item{engine}{Engine of \code{\link[=tramo_outliers]{tramo_outliers()}} and of the log/level test.}
 
-\item{classifier}{An OECD \linkS4class{Classifier}, by default
+\item{classifier}{An OECD \link[=Classifier-class]{Classifier}, by default
 \code{\link[=oecd_classifier]{oecd_classifier()}} (the OECD table with the thresholds of cyclind);
 \code{oecd_classifier(rule = "document")} for the rule of the OECD
 documents.}
@@ -51,7 +51,7 @@ OECD amplitude-adjusted CLI matches standard deviations (\code{"sd"}).}
 the OECD log/level test (\code{"test"}) by default. \code{"none"} suits series
 that are already growth rates or percentages.}
 
-\item{filter}{A \linkS4class{CycleFilter} in place of the OECD double
+\item{filter}{A \link[=CycleFilter-class]{CycleFilter} in place of the OECD double
 Hodrick-Prescott filter, for example \code{\link[=hp_smoother]{hp_smoother()}} for series that
 are already growth rates (FR-014.8). \code{NULL} keeps the OECD filter (or
 the default filter of the cycle form).}
@@ -63,11 +63,11 @@ additive outliers are filtered, level shifts only on expert judgement;
 ADR-010); the other types are detected and reported but kept.
 \code{c("AO", "TC")} was the default before 0.2.0.}
 
-\item{dater}{A \linkS4class{Dater}; \code{NULL} means \code{\link[=oecd_dater]{oecd_dater()}} (phases of 9
+\item{dater}{A \link[=Dater-class]{Dater}; \code{NULL} means \code{\link[=oecd_dater]{oecd_dater()}} (phases of 9
 and cycles of 24 months, or 3 and 8 quarters). \code{bry_boschan()} gives
 the original 5/15-month rule.}
 
-\item{aggregator}{An \linkS4class{Aggregator}; \code{NULL} means \code{\link[=oecd_aggregate]{oecd_aggregate()}}
+\item{aggregator}{An \link[=Aggregator-class]{Aggregator}; \code{NULL} means \code{\link[=oecd_aggregate]{oecd_aggregate()}}
 (log growth, reciprocal inversion). \code{oecd_aggregate(growth = "ratio")}
 is the formula written in GAA17.}
 
@@ -81,10 +81,10 @@ quarters).}
 \item{min_median_lead}{Minimum median lead; \code{NULL} means the coincident
 band of \code{classifier} (2 months).}
 
-\item{outliers}{An \linkS4class{OutlierTreatment}; \code{NULL} means
+\item{outliers}{An \link[=OutlierTreatment-class]{OutlierTreatment}; \code{NULL} means
 \code{tramo_outliers(engine = engine, forecast = forecast, remove = outlier_types)}. When given, \code{outlier_types} is ignored.}
 
-\item{extension}{An \linkS4class{Extension}; \code{NULL} means \code{\link[=no_extension]{no_extension()}}
+\item{extension}{An \link[=Extension-class]{Extension}; \code{NULL} means \code{\link[=no_extension]{no_extension()}}
 (the TRAMO forecasts of \code{outliers} extend the series).}
 
 \item{decisions}{Optional table of expert decisions on single outliers
@@ -98,7 +98,7 @@ judgement (Gyomai, Ahmad and Astolfi 2017, p. 283). Entries override
 filter is \code{\link[=hp_smoother]{hp_smoother()}}, as in \code{\link[=cli_spec]{cli_spec()}}.}
 }
 \value{
-A \linkS4class{CliSpec}.
+A \link[=CliSpec-class]{CliSpec}.
 }
 \description{
 A \code{\link[=cli_spec]{cli_spec()}} set, step by step, to the OECD system of composite leading
@@ -156,6 +156,9 @@ thresholds (GG12 p. 8; GAA17 pp. 285--286);
 \item classification: median lead at turning points, coincident within
 +/- 2 months, leading from 2, "longer" leading over 8 months, lagging
 at -2 months or less (GG12 p. 9); \code{\link[=oecd_classifier]{oecd_classifier()}};
+\item peak lead: the lead of the cross-correlation peak of a CLI at least 2
+months (FG12 p. 5), required of the composite, not of its components
+(\code{oecd_classifier(peak_lead = TRUE)}, the default from 0.2.1);
 \item the one cross-check written down: the lead at the highest
 cross-correlation "should not be too different from the median lead"
 (GAA17 p. 286; GG12 p. 8), without a number;
@@ -175,13 +178,13 @@ changed):
 \item \code{outlier_types = "AO"}: transitory changes are detected and reported
 but kept, as level shifts are (ADR-010), and an AO and a TC found on
 the same date are rewritten so that the AO is the whole deviation at
-that date (ADR-012, \linkS4class{OutlierTreatment}); \code{c("AO", "TC", "LS")}
+that date (ADR-012, \link[=OutlierTreatment-class]{OutlierTreatment}); \code{c("AO", "TC", "LS")}
 gives the fully linearised series of GG12 (p. 6);
 \item forecasts: 2 months, the lower end of the OECD range;
 \item dating: the window of the local extrema (5 months) and the exclusion
 of turning points near the ends (6 months) keep the Bry-Boschan
 values, and of a phase that is too short the most extreme turning
-points are kept (\code{phase_rule = "symmetric"}, see \linkS4class{Dater});
+points are kept (\code{phase_rule = "symmetric"}, see \link[=Dater-class]{Dater});
 \item classification (\code{\link[=oecd_classifier]{oecd_classifier()}}, default \code{rule = "cyclind"}):
 at least \code{min_matched = 3} matched turning points (the OECD table sets
 no minimum), at most 40 percent missed and 40 percent extra turning
@@ -221,7 +224,7 @@ p. 285). The 5/15-month rule of the original Bry-Boschan routine, which
 the OECD used with the phase-average trend method before 2008 (GG12,
 annex B), is \code{oecd_spec(dater = bry_boschan())}. Which turning point of a
 too-short phase the OECD drops is not documented; cyclind keeps the most
-extreme ones (\code{phase_rule = "symmetric"}, see \linkS4class{Dater}).
+extreme ones (\code{phase_rule = "symmetric"}, see \link[=Dater-class]{Dater}).
 
 \strong{Aggregation.} GAA17 (p. 286, note 8) writes the CLI as
 \deqn{CLI_t = \frac{\sum_i w_i \delta_{i,t,t-1} c_{i,t} / c_{i,t-1}}

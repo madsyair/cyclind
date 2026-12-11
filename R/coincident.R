@@ -333,7 +333,8 @@ cci_build <- function(x, spec = NULL, components = NULL, select = TRUE,
     }
     sel <- if (select) {
       twins <- drop_twins(comps, cycles, assessment, spec)
-      out <- elimination_loop(twins$keep, evaluate, spec, first)
+      out <- elimination_loop(twins$keep, evaluate, spec, first,
+                              stop = selection_stop(spec_selector(spec)))
       out$audit <- rbind(twins$audit, out$audit)
       out
     } else {

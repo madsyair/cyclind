@@ -36,7 +36,8 @@ oecd_classifier(
   min_matched = 3,
   conformity = TRUE,
   rule = c("cyclind", "document"),
-  ccf_tolerance = 6
+  ccf_tolerance = 6,
+  peak_lead = TRUE
 )
 
 classify_candidate(classifier, row, spec)
@@ -92,11 +93,15 @@ cross-correlation peak and the median lead with \code{rule = "document"}
 (converted to quarters for quarterly data). A choice of cyclind; see
 above.}
 
+\item{peak_lead}{Require the cross-correlation peak of a composite
+validated as leading to lie at a lead of at least \code{coincident} months
+(FG12 p. 5; see above). \code{FALSE} gives the rule of cyclind 0.2.0.}
+
 \item{classifier}{A \code{Classifier}.}
 
 \item{row}{One-row data frame of statistics from \code{\link[=cli_assess]{cli_assess()}}.}
 
-\item{spec}{A \linkS4class{CliSpec}.}
+\item{spec}{A \link[=CliSpec-class]{CliSpec}.}
 
 \item{object}{An object to print.}
 }
@@ -116,10 +121,10 @@ matched turning points, a positive cross-correlation peak at a lead of
 at least \code{min_lead}, a median lead of at least \code{min_median_lead},
 consistency, few missed and extra turning points, significant
 concordance and Granger causality. The thresholds are the fields of the
-\linkS4class{CliSpec} and were calibrated by Monte Carlo simulation.
+\link[=CliSpec-class]{CliSpec} and were calibrated by Monte Carlo simulation.
 \item \code{oecd_classifier()}: the OECD classification by the median lead, in
-two forms. \code{rule = "cyclind"} (the default, with unchanged results) adds
-the thresholds of cyclind listed below; \code{rule = "document"} applies only
+two forms. \code{rule = "cyclind"} (the default) adds the thresholds of
+cyclind listed below; \code{rule = "document"} applies only
 what the OECD documents write, with the cross-check of the lag of the
 cross-correlation peak.
 }
@@ -128,7 +133,11 @@ cross-correlation peak.
 at turning points (Gyomai and Guidetti 2012, "GG12", p. 9): coincident
 within +/- \code{coincident} months, leading from \code{coincident} months on
 ("shorter/medium" up to \code{long} months, "longer" beyond) and lagging at
-\code{-coincident} months or less. The OECD also evaluates candidates by the
+\code{-coincident} months or less. The table of GG12 writes "between +/- 2
+months" for coincident and "between 2 months to 8 months" for leading,
+so that 2 months falls in both; cyclind reads coincident as the open
+interval (-2, 2), leading as 2 months or more and lagging as -2 months
+or less, as FG12 (p. 5) counts a lead of 2 months as leading. The OECD also evaluates candidates by the
 length and consistency of the lead, by cyclical conformity and by missing
 or extra cycles, but names these criteria without thresholds or tests
 (GG12 p. 8; Gyomai, Ahmad and Astolfi 2017, "GAA17", pp. 285--286). The
@@ -146,6 +155,7 @@ The table separates the two ("c" marks a choice of cyclind):\tabular{llll}{
    missed, extra cycles \tab no threshold (GG12 p. 8) \tab <= 0.4 (c) \tab shown \cr
    conformity \tab no threshold (GG12 p. 8) \tab concordance test (c) \tab shown \cr
    peak lag \tab near median lead (GAA17 p. 286) \tab in band (c) \tab 6 months (c) \cr
+   peak lead of the composite \tab >= 2 months (FG12 p. 5) \tab \code{peak_lead} \tab \code{peak_lead} \cr
    quarterly data \tab monthly system (GG12 p. 6) \tab in quarters (c) \tab same \cr
 }
 
@@ -160,9 +170,21 @@ its value under independence at level \code{alpha}, tested with a fixed-b HAC
 test (Kiefer and Vogelsang 2005; see \code{\link[=cli_assess]{cli_assess()}}). A coincident series
 must, in addition, have its cross-correlation peak strictly inside the
 coincident band (lags -1 to 1 for monthly data, lag 0 for quarterly
-data); otherwise it is rejected ("ccf lag"). The leading and lagging
-rules do not use the lag of the peak. (3) Thresholds are given in months
-and converted to quarters for quarterly data.
+data); otherwise it is rejected ("ccf lag"). (3) Thresholds are given in
+months and converted to quarters for quarterly data.
+
+\strong{Lead of the cross-correlation peak of a composite} (\code{peak_lead = TRUE}, the default from 0.2.1, in both rules). A composite validated as
+leading (\code{\link[=cli_validate]{cli_validate()}}, the selection loop of \code{\link[=cli_build]{cli_build()}} and the
+scorecard) must also have its cross-correlation peak at a lead of at
+least \code{coincident} months, after the desired outcome of a CLI in the
+OECD evaluation of 2012: "mean, median and peak lead above or equal to 2
+months" (FG12 p. 5). The check is part of \code{leading_criteria()} only; the
+classification of the candidates does not use it, since the OECD keeps
+components whose peak lies at lag 0 (consumer confidence and tourism in
+the CLI of Indonesia, \code{inst/calibration/oecd-idn-components.csv}).
+Before 0.2.1 a composite whose peak lagged the reference by 3 months
+passed as leading when its median lead was 2 months or more;
+\code{peak_lead = FALSE} gives that rule back.
 
 These choices are stricter than OECD practice. In its 2012 evaluation
 against GDP, the OECD found 1 missed and 5 extra turning points for 8 of

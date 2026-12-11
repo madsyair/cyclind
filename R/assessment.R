@@ -438,8 +438,25 @@ setMethod("leading_criteria", "OecdClassifier", function(classifier, row,
   band <- oecd_band(classifier, spec)
   c(matched = isTRUE(row$n_matched >= classifier@min_matched),
     lead = isTRUE(row$median_lead >= band[["coincident"]]),
+    if (oecd_peak_lead(classifier)) {
+      c(peak = oecd_peak_fit(classifier, row, spec))
+    },
     conformity_checks(classifier, row, spec))
 })
+
+# Lead of the cross-correlation peak of a composite validated as leading:
+# at least the coincident band, after the desired outcome of a CLI "mean,
+# median and peak lead above or equal to 2 months" (Fulop and Gyomai 2012,
+# p. 5). Only in the criteria of a leading composite (cli_validate(), the
+# selection loop and the scorecard), not in the classification of the
+# candidates: the OECD keeps components whose peak is at lag 0 (consumer
+# confidence and tourism in the CLI of Indonesia). TRUE when the classifier
+# has no peak-lead check.
+oecd_peak_fit <- function(classifier, row, spec) {
+  if (!oecd_peak_lead(classifier)) return(TRUE)
+  band <- oecd_band(classifier, spec)[["coincident"]]
+  isTRUE(row$ccf_lag >= band - 1e-8)
+}
 
 #' @rdname Classifier-class
 setMethod("classify_candidate", "OecdClassifier", function(classifier, row,
