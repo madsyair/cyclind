@@ -14,7 +14,7 @@
 \alias{show,Selector-method}
 \title{Component selection strategies}
 \usage{
-backward_selection()
+backward_selection(stop = c("first_pass", "full"))
 
 loss_selection(
   weights = NULL,
@@ -31,6 +31,9 @@ search_components(selector, comps, evaluate, spec, first_action)
 \S4method{show}{Selector}(object)
 }
 \arguments{
+\item{stop}{\code{"first_pass"} (the default, the loop of cyclind 0.2.0) or
+\code{"full"} (full backward elimination; see above).}
+
 \item{weights}{Named weights of the loss terms (see \strong{Loss}); missing
 names keep the weight 1.}
 
@@ -45,7 +48,7 @@ names keep the weight 1.}
 \item{evaluate}{Function of a vector of component names returning a list
 with \code{composite}, \code{validation} and \code{score}.}
 
-\item{spec}{A \linkS4class{CliSpec}.}
+\item{spec}{A \link[=CliSpec-class]{CliSpec}.}
 
 \item{first_action}{Text of the first audit row.}
 
@@ -64,7 +67,16 @@ for the components of the composite. It is set in the specification
 \item \code{backward_selection()} (the default): the selection loop of
 \code{\link[=cli_build]{cli_build()}}. It starts from all leading candidates and removes, one
 at a time, the component whose removal gives the best composite until
-the composite meets the leading criteria.
+the composite meets the leading criteria. With \code{stop = "full"} the
+removal goes on down to \code{min_components} (\code{max_iter} does not apply)
+and the composite with the highest score among those that pass is
+kept (the highest score of all when none passes); the audit log ends
+with a row "chosen". The first composite that passes can be large and
+mixed when the pool is large; the full path avoids that, but compares
+about \eqn{n^2/2} composites on the same data, so that passing the
+criteria says even less about performance out of sample: check it with
+\code{oos_cutoffs} (\code{\link[=cli_selection_bias]{cli_selection_bias()}}). \code{\link[=cci_build]{cci_build()}} reads the same
+rule from the specification.
 \item \code{loss_selection()}: a heuristic search for the combination of
 components that minimises a loss function, after the OECD workflow:
 "With a heuristic search several combinations of the series from the
@@ -115,6 +127,7 @@ its \code{validation} and the \code{audit} rows.
 }
 \examples{
 backward_selection()
+backward_selection(stop = "full")
 loss_selection(weights = c(missed = 2, correlation = 0.5))
 \donttest{
 sim <- simulate_cycles(seed = 1)

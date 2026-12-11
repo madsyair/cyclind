@@ -548,6 +548,9 @@ setMethod("update", "CliSpec", function(object, ...) {
 #' * classification: median lead at turning points, coincident within
 #'   +/- 2 months, leading from 2, "longer" leading over 8 months, lagging
 #'   at -2 months or less (GG12 p. 9); [oecd_classifier()];
+#' * peak lead: the lead of the cross-correlation peak of a CLI at least 2
+#'   months (FG12 p. 5), required of the composite, not of its components
+#'   (`oecd_classifier(peak_lead = TRUE)`, the default from 0.2.1);
 #' * the one cross-check written down: the lead at the highest
 #'   cross-correlation "should not be too different from the median lead"
 #'   (GAA17 p. 286; GG12 p. 8), without a number;

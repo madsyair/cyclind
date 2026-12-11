@@ -160,9 +160,10 @@ test_that("O-M1: oecd_classifier(rule = 'document') reads the median lead", {
   expect_equal(cls(transform(row_with(0.5), ccf_lag = 0), sq)$class,
                "coincident")
   # criteria, scorecard and coincident validation report the cross-check
+  # the peak lead of a composite (0.2.1): the peak at lag 0 fails it too
   chk <- leading_criteria(d, far, s)
-  expect_named(chk, c("matched", "lead", "ccf_fit"))
-  expect_equal(unname(chk), c(TRUE, TRUE, FALSE))
+  expect_named(chk, c("matched", "lead", "peak", "ccf_fit"))
+  expect_equal(unname(chk), c(TRUE, TRUE, FALSE, FALSE))
   q <- cyclind:::quality_criteria(d, far, s)
   fit <- q[q$criterion == "cross-correlation lead minus median lead", ]
   expect_equal(fit$value, -10.5)
@@ -198,7 +199,8 @@ test_that("O-M1: the default OECD classifier is unchanged", {
     oecd_classifier(),
     new("OecdClassifier",
         label = "OECD: median lead at turning points, cyclical conformity",
-        coincident = 2, long = 8, min_matched = 3, conformity = TRUE))
+        coincident = 2, long = 8, min_matched = 3, conformity = TRUE,
+        peak_lead = TRUE))
   expect_false(methods::.hasSlot(oecd_classifier(), "ccf_tolerance"))
 })
 

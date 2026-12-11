@@ -7,7 +7,7 @@
 cli_build(candidates, spec = NULL, reference_tp = NULL)
 }
 \arguments{
-\item{candidates}{A \linkS4class{CandidateSet}.
+\item{candidates}{A \link[=CandidateSet-class]{CandidateSet}.
 \strong{Expert judgement.} With \code{reference_tp} the reference is dated by an
 expert chronology instead of the dating algorithm, in every step:
 classification, selection, validation and the selection-bias check (the
@@ -16,17 +16,17 @@ on outliers enter through the specification (\code{\link[=tramo_outliers]{tramo_
 \code{decisions}). Both are listed by \code{\link[=expert_log]{expert_log()}}, with the result.
 Without them the result is the same as before they existed.}
 
-\item{spec}{A \linkS4class{CliSpec}; by default \code{\link[=cli_spec]{cli_spec()}} at the frequency of
+\item{spec}{A \link[=CliSpec-class]{CliSpec}; by default \code{\link[=cli_spec]{cli_spec()}} at the frequency of
 the data.}
 
 \item{reference_tp}{Optional chronology of reference turning points fixed
-by an expert: a \linkS4class{TurningPoints} (for example from
+by an expert: a \link[=TurningPoints-class]{TurningPoints} (for example from
 \code{\link[=edit_turning_points]{edit_turning_points()}}) or a data frame with \code{period} (or \code{time}) and
 \code{type}. Its turning points must alternate and lie within the data of
 the reference.}
 }
 \value{
-A \linkS4class{CliResult}.
+A \link[=CliResult-class]{CliResult}.
 }
 \description{
 Runs the whole workflow: cycle extraction (\code{\link[=cli_cycles]{cli_cycles()}}), turning-point
@@ -36,8 +36,10 @@ aggregation of the leading candidates (\code{\link[=cli_composite]{cli_composite
 selection loop removes, one at a time, the component whose removal gives
 the best composite (backward elimination) and tests again. The loop stops
 when the composite passes, when \code{spec@min_components} components remain or
-after \code{spec@max_iter} iterations. Every iteration is written to the audit
-log (\code{\link[=audit_log]{audit_log()}}).
+after \code{spec@max_iter} iterations. With \code{selector = backward_selection(stop = "full")} it goes on down to
+\code{spec@min_components} and keeps the best composite that passes (see
+\link[=Selector-class]{Selector}). Every iteration is written to the audit log
+(\code{\link[=audit_log]{audit_log()}}).
 }
 \details{
 When \code{spec@lag_shift} is \code{TRUE}, every composite is built from components
@@ -47,7 +49,7 @@ lag-shifting; see \code{\link[=cli_composite]{cli_composite()}}).
 With \code{selector = loss_selection()} in the specification the loop is
 replaced by a heuristic search that minimises a loss function, as in
 the OECD workflow (Gyomai, Ahmad and Astolfi 2017, pp. 279--280); see
-\linkS4class{Selector}.
+\link[=Selector-class]{Selector}.
 
 Composites are ranked by the score
 \deqn{10 \times \textrm{criteria met} + \min(\textrm{lead}, 2\,

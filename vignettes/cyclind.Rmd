@@ -558,13 +558,13 @@ minimum of three matched turning points (`min_matched = 3`), the
 aggregation by mean log ratios with the inversion of counter-cyclical
 components, and the amplitude measure. The OECD counts a phase shift of
 +/- 2 months as coincident because the linear interpolation of quarterly
-GDP to months shifts the phase (FG12 pp. 3--4); on a quarterly grid a
+GDP to months, in the framework of that note, shifts the phase (FG12
+pp. 3--4); on a quarterly grid a
 median lead of half a quarter is coincident and one quarter (3 months) is
 already leading.
 
 `oecd_classifier()` has two rules. The default, `rule = "cyclind"`, adds
-the thresholds above before the median lead is read; its results are
-unchanged. `rule = "document"` applies only what the documents write: the
+the thresholds above before the median lead is read. `rule = "document"` applies only what the documents write: the
 class follows the median lead with at least one matched turning point,
 and a series whose cross-correlation peak lies more than `ccf_tolerance`
 months from its median lead is rejected, the one cross-check the
@@ -574,6 +574,15 @@ It is the largest gap between the median lead and the peak lead among
 the CLIs the OECD kept when it moved to GDP as the target, except one
 (Slovenia, 7 months; FG12 tables 2a and 2b, pp. 5--6), and it keeps the
 CLI of Indonesia itself (median 8, peak 3 months; FG12 p. 7).
+
+Both rules also check the lead of the cross-correlation peak
+of a composite (`peak_lead = TRUE`, from 0.2.1): a composite validated
+as leading needs its peak at a lead of at least 2 months, as FG12 (p. 5)
+requires of a CLI ("mean, median and peak lead above or equal to 2
+months"). Without it a composite whose peak lags the reference passes as
+leading whenever its median lead is 2 months or more. The candidates are
+classified without it: the OECD keeps consumer confidence and tourism in
+the CLI of Indonesia, whose peaks lie at lag 0.
 
 ```{r oecd-document, eval = FALSE}
 spec_doc <- oecd_spec(classifier = oecd_classifier(rule = "document"))

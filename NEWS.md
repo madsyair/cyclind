@@ -1,7 +1,33 @@
 # cyclind (development version)
 
+## Changes that alter results
+
+* `oecd_classifier()` (both rules) now requires a composite validated as
+  leading to have its cross-correlation peak at a lead of at least the
+  coincident band (2 months), after the desired outcome of a CLI in Fulop
+  and Gyomai (2012, p. 5): "mean, median and peak lead above or equal to 2
+  months". The check enters `leading_criteria()`, hence `cli_validate()`,
+  the selection loop of `cli_build()` and the scorecard ("cross-correlation
+  lead"); the classification of candidates is unchanged, since the OECD
+  keeps components whose peak is at lag 0 (consumer confidence and tourism
+  in the CLI of Indonesia). Before, a composite whose peak lagged the
+  reference by 3 months passed the leading criteria of `oecd_spec()` when
+  its median lead was 2 months or more (found in the PKRT study of
+  2026-12, where the selection loop accepted a composite of 39 components
+  with its peak at lag -3). `oecd_classifier(peak_lead = FALSE)` gives the
+  rule of 0.2.0; classifiers saved before keep it.
+
 ## New features
 
+* `backward_selection(stop = "full")`: full backward elimination. The
+  selection loop of `cli_build()` and `cci_build()` goes on down to
+  `min_components` (`max_iter` does not apply) and keeps the composite with
+  the highest score among those that pass, or of all when none passes; the
+  audit log ends with a row "chosen". The default `stop = "first_pass"`
+  keeps the loop of 0.2.0, which stops at the first composite that passes.
+  With a large pool that composite can be large and mixed; the full path
+  compares about n^2/2 composites, so check it out of sample
+  (`oos_cutoffs`).
 * `oecd_classifier(rule = "document")` (class `OecdDocumentClassifier`)
   applies only the rule written in the OECD documents: the class follows
   the median lead at turning points (Gyomai and Guidetti 2012, p. 9) with

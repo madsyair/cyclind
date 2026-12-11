@@ -97,7 +97,10 @@ setMethod("show", "CliSpec", function(object) {
     cat("  lag-shift:   components aligned on the shortest median lead\n")
   }
   sel <- spec_selector(object)
-  if (is(sel, "BackwardSelection")) {
+  if (is(sel, "BackwardSelection") && selection_stop(sel) == "full") {
+    cat("  loop:        full elimination down to ", object@min_components,
+        " components, best passing composite kept\n", sep = "")
+  } else if (is(sel, "BackwardSelection")) {
     cat("  loop:        at most ", object@max_iter, " iterations, at least ",
         object@min_components, " components\n", sep = "")
   } else {
@@ -137,8 +140,16 @@ setMethod("classifier_lines", "OecdClassifier", function(classifier, spec) {
                   "               missed and extra <= ",
                   spec@max_missed * 100, "% and ", spec@max_extra * 100,
                   "%, concordance significant at ", spec@alpha, "\n")
-         })
+         },
+         peak_lead_line(classifier))
 })
+
+# Line of the peak-lead check of an OECD classifier (empty without it).
+peak_lead_line <- function(classifier) {
+  if (!oecd_peak_lead(classifier)) return("")
+  paste0("  composite:   also cross-correlation peak lead >= ",
+         classifier@coincident, " months\n")
+}
 
 setMethod("classifier_lines", "OecdDocumentClassifier",
           function(classifier, spec) {
@@ -148,7 +159,8 @@ setMethod("classifier_lines", "OecdDocumentClassifier",
          ", lagging <= -", classifier@coincident, ", >= ",
          classifier@min_matched, " matched\n",
          "               and cross-correlation peak within ",
-         classifier@ccf_tolerance, " months of the median lead\n")
+         classifier@ccf_tolerance, " months of the median lead\n",
+         peak_lead_line(classifier))
 })
 
 #' @rdname show-methods
